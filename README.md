@@ -1,113 +1,154 @@
-# Hotel Booking Demand: Data Analysis & Visualization
+# Hotel Booking Demand: Data Analysis and Visualization
 
-**Devixo Solutions AI/ML Internship Program | Task 01: Python Programming, Data Analysis & Visualization**
+This is my submission for Task 01 of the Devixo Solutions AI/ML Internship Program. I picked a large public hotel bookings dataset, cleaned it, explored it, and tried to answer a simple question: who cancels, and when?
 
-## Project Objective
+Notebook: [notebook/Task_01_Data_Analysis.ipynb](notebook/Task_01_Data_Analysis.ipynb) (you can also [open it in Colab](https://colab.research.google.com/github/Naughty000/Week_01_Task_01/blob/main/notebook/Task_01_Data_Analysis.ipynb))
+Report: [report/Task_01_Report.pdf](report/Task_01_Report.pdf)
 
-To carry out a complete data analysis workflow in Python on a real-world dataset: load and understand the data, clean and preprocess it, perform exploratory and statistical analysis, create meaningful visualizations, and draw useful conclusions about hotel booking behavior, with a focus on cancellations, pricing and seasonality.
+## Why this dataset
 
-## Dataset Description
+I chose Hotel Booking Demand from Kaggle ([link](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand)). It has about 119,000 bookings from a city hotel and a resort hotel in Portugal, so it is far past the 500-row minimum. It also arrives messy, which suits the cleaning part of the task: missing values, thousands of duplicate rows, a date stored as text, and a few impossible entries such as bookings with zero guests or a negative room price.
 
-The dataset contains booking records for a **city hotel** and a **resort hotel** in Portugal. Each row is one booking, with information such as lead time, arrival date, length of stay, number of guests, market segment, deposit type, average daily rate and whether the booking was cancelled.
+The data comes from a 2019 paper by Antonio, Almeida and Nunes in *Data in Brief*.
 
-| | |
+![First rows of the dataset](images/notebook_overview.png)
+
+<details>
+<summary>Main columns</summary>
+
+| Column | Meaning |
 |---|---|
-| **Name** | Hotel Booking Demand |
-| **Source** | [Kaggle: jessemostipak/hotel-booking-demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) |
-| **Original paper** | Antonio, Almeida & Nunes (2019), *Hotel booking demand datasets*, Data in Brief |
-| **Raw size** | 119,390 rows x 32 columns |
-| **Cleaned size** | see `notebook/Task_01_Data_Analysis.ipynb` (Part 2.7) |
+| hotel | City Hotel or Resort Hotel |
+| is_cancelled | 1 if the booking was cancelled |
+| lead_time | Days between booking and arrival |
+| arrival_year, arrival_month, arrival_week, arrival_day | Arrival date, split up |
+| weekend_nights, week_nights | Nights stayed |
+| adults, children, babies | Guests |
+| meal | Meal package |
+| country | Guest's country |
+| market_segment, distribution_channel | How the booking was made |
+| is_repeated_guest | 1 if the guest stayed before |
+| previous_cancellations | Earlier cancellations by this guest |
+| deposit_type | No Deposit, Refundable or Non Refund |
+| customer_type | Transient, Contract, Group or Transient-Party |
+| avg_daily_rate | Average price per night |
+| special_requests | Number of special requests |
+| total_guests, total_nights | Added by me during cleaning |
 
-## Technologies Used
+</details>
 
-- Python 3
-- Google Colab / Jupyter Notebook
-- GitHub
-- Streamlit (bonus dashboard)
+## Cleaning the data
 
-## Libraries Used
+I kept the original DataFrame untouched and cleaned a copy, so the before and after numbers can be compared. The decisions that mattered most:
 
-| Library | Purpose |
-|---|---|
-| Pandas | Data loading, cleaning, manipulation, analysis |
-| NumPy | Numerical operations |
-| Matplotlib | Visualizations |
-| Seaborn | Statistical visualizations |
-| Plotly | Interactive charts in the dashboard |
-| Streamlit | Interactive dashboard |
+| Problem | What I did | Why |
+|---|---|---|
+| `company` was about 94% empty | Dropped the column | Filling that much would mean inventing data |
+| `agent` had gaps | Filled with 0 | A missing agent means the guest booked without one |
+| `children` had 4 gaps | Filled with 0 | 0 is by far the most common value |
+| `country` had a few gaps | Filled with "Unknown" | Guessing a guest's country would be wrong |
+| Duplicate rows | Removed them | There is no booking ID, so rows identical in every column were treated as repeats |
+| Dates stored as text | Converted to datetime | Needed for any time-based analysis |
+| Unclear names such as `adr` | Renamed to `avg_daily_rate` | Easier to read |
+| Zero guests, negative or extreme prices, zero-night stays | Removed these rows | They cannot be real stays |
 
-## Project Workflow
+Zero-price stays were kept, since they are probably complimentary bookings and not errors.
 
-```
-Dataset Selection -> Data Loading -> Data Understanding -> Data Cleaning
--> Exploratory Data Analysis -> Statistical Analysis -> Data Visualization
--> Insights & Findings -> Conclusion -> Documentation -> GitHub Organization
-```
+![Before and after cleaning](images/cleaning_before_after.png)
 
-**Data cleaning steps**
-- Dropped the `company` column (about 94% missing)
-- Filled missing `agent` (no agent), `children` (0) and `country` ("Unknown")
-- Removed duplicate records
-- Converted dates to datetime and text columns to categories
-- Renamed unclear columns (for example `adr` to `avg_daily_rate`)
-- Removed invalid records: zero guests, negative or extreme room rates, zero-night stays, undefined segments
+## Analysis
 
-**Analysis performed**: mean, median, mode, standard deviation, variance, outlier detection (IQR), correlation analysis and group comparisons.
+For the numeric columns I calculated the mean, median, mode, range, standard deviation and variance. I compared the mean with the median to see where a few extreme values were pulling the average, and used the IQR rule to count outliers. I kept the outliers, because a booking made 500 days ahead is unusual but real.
 
-**Visualizations (10)**: histogram, bar chart, pie chart, scatter plot, line chart, box plot, correlation heatmap, count plot, pair plot and violin plot.
+I also built a correlation matrix and compared cancellation rates and prices across hotels, months, market segments, deposit types and customer types.
 
-## Major Findings
+## Charts
 
-> Replace these lines with your five most important insights from the notebook output (Part 5).
+All ten charts are in the `images/` folder.
 
-- Insight 1: ...
-- Insight 2: ...
-- Insight 3: ...
-- Insight 4: ...
-- Insight 5: ...
+<table>
+<tr>
+<td><img src="images/visualization_01.png" width="440"><br>Lead time histogram</td>
+<td><img src="images/visualization_02.png" width="440"><br>Cancellation rate by deposit type</td>
+</tr>
+<tr>
+<td><img src="images/visualization_03.png" width="440"><br>Bookings by market segment</td>
+<td><img src="images/visualization_04.png" width="440"><br>Lead time against room rate</td>
+</tr>
+<tr>
+<td><img src="images/visualization_05.png" width="440"><br>Average room rate by month</td>
+<td><img src="images/visualization_06.png" width="440"><br>Room rate by hotel</td>
+</tr>
+<tr>
+<td><img src="images/visualization_07.png" width="440"><br>Correlation heatmap</td>
+<td><img src="images/visualization_08.png" width="440"><br>Bookings per month</td>
+</tr>
+<tr>
+<td><img src="images/visualization_09.png" width="440"><br>Pair plot of the main variables</td>
+<td><img src="images/visualization_10.png" width="440"><br>Room rate by customer type</td>
+</tr>
+</table>
 
-The full list of 10+ insights is in the notebook and the PDF report.
+## Main findings
 
-## Project Structure
+The full list of insights is in Part 5 of the notebook. These are the five I think matter most:
 
-```
-Week_01_Task_01/
-├── dataset/
-│   ├── hotel_bookings.csv
-│   └── hotel_bookings_cleaned.csv
-├── notebook/
-│   └── Task_01_Data_Analysis.ipynb
-├── images/
-│   ├── visualization_01.png
-│   └── ... (up to visualization_10.png)
-├── report/
-│   └── Task_01_Report.pdf
-├── app/
-│   └── app.py
-├── requirements.txt
-└── README.md
-```
+1. About 27.7% of bookings are cancelled, so roughly 3 in every 10 reservations never turn into a stay.
+2. Non Refund deposits have a cancellation rate of 94.7%, against 26.9% for No Deposit and 24.3% for Refundable. This is the opposite of what I expected. It is a small group (1,037 bookings) and I did not find out why it happens.
+3. Cancelled bookings were made earlier: 106 days ahead on average, compared with 71 days for bookings that were kept.
+4. Repeat guests cancel far less often than first-time guests (8.2% against 28.4%).
+5. August is both the busiest month (11,190 bookings) and the most expensive (average daily rate 151.75). January is the quietest and cheapest (4,638 bookings, 70.88).
 
-## How to Run the Project
+Other results in the notebook: Online TA bookings cancel 35.5% of the time while Complementary ones cancel 12.2%, the City Hotel makes up 61.2% of bookings, and Portugal is the top guest country at 31.0%.
 
-**1. Clone the repository**
+## Dashboard
+
+I also built a small Streamlit dashboard (`app/app.py`). It has filters for hotel, year, market segment, customer type and lead time, a row of summary numbers, interactive charts, a statistics table and a correlation heatmap. Everything updates when you change a filter, and the filtered data can be downloaded as a CSV.
+
+<table>
+<tr>
+<td><img src="images/dashboard_01.png" width="440"><br>Overview and charts</td>
+<td><img src="images/dashboard_02.png" width="440"><br>Statistics and correlation</td>
+</tr>
+</table>
+
+## Running it
+
+To use the notebook, open it in Colab with the link at the top and run the cells in order. If the dataset is not found, upload `dataset/hotel_bookings.csv` in the Colab file panel.
+
+To run everything on your own machine:
+
 ```bash
 git clone https://github.com/Naughty000/Week_01_Task_01.git
 cd Week_01_Task_01
 pip install -r requirements.txt
+jupyter notebook notebook/Task_01_Data_Analysis.ipynb
 ```
 
-**2. Run the notebook**
-Open `notebook/Task_01_Data_Analysis.ipynb` in Google Colab or Jupyter Notebook and run all cells from top to bottom. Upload `dataset/hotel_bookings.csv` when prompted, or load it from the repository.
+For the dashboard:
 
-**3. Run the Streamlit dashboard (bonus)**
 ```bash
 streamlit run app/app.py
 ```
-The dashboard has filters (hotel, year, market segment, customer type, lead time), KPI cards, interactive charts, summary statistics, a correlation heatmap and key insights.
+
+It opens at http://localhost:8501. The dashboard reads `dataset/hotel_bookings_cleaned.csv`, which the notebook creates at the end of the cleaning part.
+
+## What is in the repository
+
+```
+Week_01_Task_01/
+  dataset/     raw and cleaned CSV files
+  notebook/    Task_01_Data_Analysis.ipynb
+  images/      charts, dashboard screenshots, notebook screenshots
+  report/      Task_01_Report.pdf
+  app/         app.py (Streamlit dashboard)
+  requirements.txt
+  README.md
+```
+
+Libraries used: pandas, NumPy, Matplotlib, Seaborn, Plotly and Streamlit, all in Python 3.
 
 ## Author
 
-**Arooj Abbas**
-AI/ML Internship, Devixo Solutions
+Arooj Abbas, AI/ML internship at Devixo Solutions
 GitHub: [Naughty000](https://github.com/Naughty000)
