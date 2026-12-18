@@ -2,6 +2,7 @@ import os
 
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 st.set_page_config(page_title="Hotel Booking Dashboard", layout="wide",
@@ -168,6 +169,7 @@ def rate_bar(g, col, title, color=NAVY, height=380):
     return style(fig, title, height)
 
 
+
 # ------------------------------------------------------------------ KPI cards
 canc_f, canc_all = f["is_cancelled"].mean() * 100, df["is_cancelled"].mean() * 100
 adr_f, adr_all = f["avg_daily_rate"].mean(), df["avg_daily_rate"].mean()
@@ -183,8 +185,8 @@ cards[4].markdown(kpi("Avg lead time", f"{lead_f:.0f} days", versus(lead_f, lead
 cards[5].markdown(kpi("Avg stay", f"{stay_f:.1f} nights", versus(stay_f, stay_all, " nights"), "#6D597A"), unsafe_allow_html=True)
 
 st.write("")
-tab_over, tab_canc, tab_price, tab_stats, tab_data = st.tabs(
-    ["Overview", "Cancellations", "Pricing and demand", "Statistics", "Data"])
+tab_over, tab_canc, tab_price, tab_stats, tab_explore, tab_data = st.tabs(
+    ["Overview", "Cancellations", "Pricing and demand", "Statistics", "Explore", "Data"])
 
 # ------------------------------------------------------------------- overview
 with tab_over:
@@ -327,6 +329,226 @@ with tab_stats:
                "variables move together, not that one causes the other.")
 
 # ------------------------------------------------------------------------- data
+with tab_explore:
+    st.caption("Free interactive tools. They run on your own data and need no account or key.")
+    tool = st.radio("Tool", ["Chart builder", "Risk lookup", "Compare groups", "Animated view",
+                             "World map", "Quick answers"],
+                    horizontal=True, key="tool", label_visibility="collapsed")
+
+    # ------------------------------------------------------------ chart builder
+    if tool == "Chart builder":
+        CAT = ["hotel", "market_segment", "customer_type", "deposit_type", "meal",
+               "arrival_month", "arrival_year", "country", "status"]
+        NUM = ["cancellation_rate_pct", "avg_daily_rate", "lead_time", "total_nights", "total_guests",
+               "booking_changes", "special_requests", "days_in_waiting_list", "previous_cancellations"]
+        nice = {k: k.replace("_pct", " (%)").replace("_", " ").capitalize() for k in CAT + NUM}
+        data = f.assign(cancellation_rate_pct=f["is_cancelled"] * 100,
+                        arrival_year=f["arrival_year"].astype(str))
+        c1, c2, c3, c4 = st.columns(4)
+        kind = c1.selectbox("Chart type", ["Bar", "Line", "Box", "Histogram", "Scatter"])
+        color = c4.selectbox("Color by", ["None"] + CAT, format_func=lambda v: nice.get(v, v))
+        color = None if color == "None" else color
+        orders = MONTH_ORDER
+
+        if kind in ("Bar", "Line", "Box"):
+            x = c2.selectbox("Group by", CAT, index=1, format_func=nice.get)
+            y = c3.selectbox("Measure", NUM, index=0, format_func=nice.get)
+            if data[x].nunique() > 15:
+                data = data[data[x].isin(data[x].value_counts().head(15).index)]
+                st.caption(f"Showing the 15 most common values of {nice[x].lower()}.")
+            if y == "avg_daily_rate":
+                data = data[data["avg_daily_rate"] < 500]
+            if kind == "Box":
+                fig = px.box(data, x=x, y=y, color=color, category_orders=orders,
+                             color_discrete_sequence=PALETTE, labels=nice)
+                title = f"{nice[y]} by {nice[x].lower()}"
+            else:
+                agg = st.radio("Calculate", ["mean", "median", "sum", "count"], horizontal=True)
+                keys = [x] + ([color] if color and color != x else [])
+                g = data.groupby(keys, observed=True)[y].agg("size" if agg == "count" else agg).reset_index()
+                if kind == "Bar":
+                    fig = px.bar(g, x=x, y=y, color=color, barmode="group", category_orders=orders,
+                                 color_discrete_sequence=PALETTE, labels=nice)
+                else:
+                    fig = px.line(g, x=x, y=y, color=color, markers=True, category_orders=orders,
+                                  color_discrete_sequence=PALETTE, labels=nice)
+                title = (f"Number of bookings by {nice[x].lower()}" if agg == "count"
+                         else f"{agg.capitalize()} of {nice[y].lower()} by {nice[x].lower()}")
+        elif kind == "Histogram":
+            x = c2.selectbox("Column", NUM, index=2, format_func=nice.get)
+            bins = c3.slider("Bins", 10, 100, 40)
+            fig = px.histogram(data, x=x, color=color, nbins=bins, barmode="overlay", opacity=0.7,
+                               category_orders=orders, color_discrete_sequence=PALETTE, labels=nice)
+            title = f"Distribution of {nice[x].lower()}"
+        else:
+            x = c2.selectbox("X axis", NUM, index=2, format_func=nice.get)
+            y = c3.selectbox("Y axis", NUM, index=1, format_func=nice.get)
+            sample = data.sample(min(4000, len(data)), random_state=42)
+            fig = px.scatter(sample, x=x, y=y, color=color, opacity=0.55, category_orders=orders,
+                             color_discrete_sequence=PALETTE, labels=nice)
+            title = f"{nice[y]} against {nice[x].lower()} (sample of up to 4,000 bookings)"
+        show(style(fig, title, 460))
+
+    # -------------------------------------------------------------- risk lookup
+    elif tool == "Risk lookup":
+        st.markdown('<div class="section-title">How often do bookings like this one get cancelled?</div>', unsafe_allow_html=True)
+        c1, c2, c3 = st.columns(3)
+        hotel_v = c1.selectbox("Hotel", sorted(df["hotel"].unique()))
+        dep_v = c2.selectbox("Deposit type", sorted(df["deposit_type"].unique()))
+        seg_v = c3.selectbox("Market segment", sorted(df["market_segment"].unique()), index=0)
+        c4, c5, c6 = st.columns(3)
+        cust_v = c4.selectbox("Customer type", sorted(df["customer_type"].unique()))
+        lead_v = c5.selectbox("Lead time", ["0-7", "8-30", "31-90", "91-180", "181-365", "366+"], index=2)
+        rep_v = c6.selectbox("Guest", ["First-time guest", "Repeat guest"])
+        bins_all = pd.cut(df["lead_time"], bins=[-1, 7, 30, 90, 180, 365, 10000],
+                          labels=["0-7", "8-30", "31-90", "91-180", "181-365", "366+"])
+        hit = df[(df["hotel"] == hotel_v) & (df["deposit_type"] == dep_v) & (df["market_segment"] == seg_v)
+                 & (df["customer_type"] == cust_v) & (bins_all == lead_v)
+                 & (df["is_repeated_guest"] == int(rep_v == "Repeat guest"))]
+        base = df["is_cancelled"].mean() * 100
+        if hit.empty:
+            st.warning("No past bookings match this exact combination. Try changing one choice.")
+        else:
+            rate = hit["is_cancelled"].mean() * 100
+            gauge = go.Figure(go.Indicator(
+                mode="gauge+number+delta", value=rate, number={"suffix": "%", "valueformat": ".1f"},
+                delta={"reference": base, "suffix": " pts vs all bookings", "valueformat": ".1f",
+                       "increasing": {"color": CORAL}, "decreasing": {"color": TEAL}},
+                gauge={"axis": {"range": [0, 100]}, "bar": {"color": NAVY},
+                       "steps": [{"range": [0, 20], "color": "#D8F0EC"},
+                                 {"range": [20, 50], "color": "#FBEFC9"},
+                                 {"range": [50, 100], "color": "#F9D9CF"}]}))
+            gauge.update_layout(height=320, margin=dict(l=30, r=30, t=40, b=10),
+                                paper_bgcolor="rgba(0,0,0,0)", font=dict(color="#334155"))
+            show(gauge)
+            st.markdown(f"**{len(hit):,}** past bookings match this combination, and **{hit['is_cancelled'].sum():,}** were cancelled.")
+            if len(hit) < 30:
+                st.warning("Fewer than 30 bookings match, so treat this number with caution.")
+        st.caption("This is a lookup of past bookings with the same details, not a prediction model. "
+                   "It uses the whole dataset, not the sidebar filters.")
+
+    # ----------------------------------------------------------- compare groups
+    elif tool == "Compare groups":
+        c1, c2, c3 = st.columns(3)
+        col = c1.selectbox("Compare by", ["hotel", "market_segment", "customer_type", "deposit_type",
+                                          "meal", "arrival_month", "country"])
+        values = [str(v) for v in f[col].dropna().unique()]
+        values = sorted(values, key=lambda v: MONTHS.index(v) if col == "arrival_month" else v)
+        if len(values) < 2:
+            st.info("The current filters leave fewer than two groups to compare.")
+        else:
+            va = c2.selectbox("Group A", values, index=0)
+            vb = c3.selectbox("Group B", values, index=1)
+            rows = {}
+            for name, val in (("A: " + va, va), ("B: " + vb, vb)):
+                s = f[f[col].astype(str) == val]
+                rows[name] = {"Bookings": len(s), "Cancellation rate (%)": s["is_cancelled"].mean() * 100,
+                              "Average daily rate": s["avg_daily_rate"].mean(),
+                              "Average lead time (days)": s["lead_time"].mean(),
+                              "Average stay (nights)": s["total_nights"].mean()}
+            comp = pd.DataFrame(rows)
+            st.dataframe(comp.style.format("{:,.1f}"))
+            metric = st.radio("Chart", list(comp.index[1:]), horizontal=True)
+            plot = comp.loc[[metric]].T.reset_index()
+            plot.columns = ["Group", "Value"]
+            fig = px.bar(plot, x="Group", y="Value", color="Group", text=plot["Value"].round(1),
+                         color_discrete_sequence=[NAVY, CORAL])
+            fig.update_traces(textposition="outside")
+            fig.update_layout(showlegend=False)
+            show(style(fig, metric, 360))
+
+    # ------------------------------------------------------------ animated view
+    elif tool == "Animated view":
+        st.markdown('<div class="section-title">Cancellation rate by market segment, month by month</div>', unsafe_allow_html=True)
+        st.caption("Press Play under the chart, or drag the slider to jump to a month.")
+        g = f.groupby(["arrival_month", "market_segment"], observed=True)["is_cancelled"].agg(["mean", "count"]).reset_index()
+        g = g[g["count"] >= 20]
+        g["rate"] = g["mean"] * 100
+        g["arrival_month"] = g["arrival_month"].astype(str)
+        if g.empty:
+            st.info("Not enough bookings per month and segment under the current filters.")
+        else:
+            fig = px.bar(g, x="market_segment", y="rate", color="market_segment", animation_frame="arrival_month",
+                         category_orders=MONTH_ORDER, range_y=[0, 100], color_discrete_sequence=PALETTE,
+                         labels={"market_segment": "Market segment", "rate": "Cancellation rate (%)"})
+            fig.update_layout(showlegend=False)
+            if fig.layout.updatemenus:
+                fig.layout.updatemenus[0].buttons[0].args[1]["frame"]["duration"] = 900
+            show(style(fig, "Cancellation rate by segment (segments with 20+ bookings that month)", 520))
+
+    # ------------------------------------------------------------------ world map
+    elif tool == "World map":
+        c1, c2 = st.columns(2)
+        metric = c1.selectbox("Show", ["Bookings", "Cancellation rate (%)", "Average daily rate"])
+        min_n = c2.slider("Minimum bookings per country", 1, 500, 50)
+        g = f.groupby("country", observed=True).agg(Bookings=("hotel", "size"),
+                                                    cancel=("is_cancelled", "mean"),
+                                                    rate=("avg_daily_rate", "mean")).reset_index()
+        g["Cancellation rate (%)"] = g["cancel"] * 100
+        g["Average daily rate"] = g["rate"]
+        g = g[g["Bookings"] >= min_n]
+        if g.empty:
+            st.info("No country has enough bookings. Lower the minimum.")
+        else:
+            fig = px.choropleth(g, locations="country", color=metric, hover_name="country",
+                                hover_data={"Bookings": ":,", "Cancellation rate (%)": ":.1f", "country": False},
+                                color_continuous_scale="Blues" if metric == "Bookings" else "Reds")
+            fig.update_geos(showframe=False, showcoastlines=False, projection_type="natural earth",
+                            landcolor="#EEF2F7", bgcolor="rgba(0,0,0,0)")
+            show(style(fig, f"{metric} by guest country", 520))
+            st.caption("Countries use the codes in the dataset. A few non-standard codes cannot be drawn.")
+
+    # -------------------------------------------------------------- quick answers
+    else:
+        def top(col, label, min_n=100, high=True):
+            g = rate_by(col, min_n).sort_values("rate", ascending=not high)
+            r = g.iloc[0]
+            word = "highest" if high else "lowest"
+            return (f"The {word} cancellation rate is **{r[col]}** at {r['rate']:.1f}% ({int(r['count']):,} bookings).",
+                    g[[col, "rate", "count"]].rename(columns={col: label, "rate": "Cancellation rate (%)", "count": "Bookings"}))
+
+        def months():
+            m = f.groupby("arrival_month", observed=True).size().rename("Bookings").reset_index()
+            return (f"**{m.loc[m['Bookings'].idxmax(), 'arrival_month']}** is the busiest month "
+                    f"({m['Bookings'].max():,} bookings) and **{m.loc[m['Bookings'].idxmin(), 'arrival_month']}** the quietest "
+                    f"({m['Bookings'].min():,}).", m)
+
+        def lead():
+            lt = f.groupby("status")["lead_time"].mean()
+            tbl = lt.rename("Average lead time (days)").reset_index()
+            return (f"Cancelled bookings were made {lt.get('Cancelled', float('nan')):.0f} days ahead on average, "
+                    f"kept ones {lt.get('Kept', float('nan')):.0f} days ahead.", tbl)
+
+        def price():
+            h = f.groupby("hotel")["avg_daily_rate"].mean().rename("Average daily rate").reset_index()
+            hi = h.loc[h["Average daily rate"].idxmax()]
+            return f"**{hi['hotel']}** has the higher average daily rate ({hi['Average daily rate']:.2f}).", h
+
+        def repeat():
+            g = f.assign(Guest=f["is_repeated_guest"].map({0: "First-time", 1: "Repeat"})).groupby("Guest")["is_cancelled"].mean().mul(100).rename("Cancellation rate (%)").reset_index()
+            return "Compare the two rates below.", g
+
+        def countries():
+            c = f["country"].value_counts().head(10).rename("Bookings").reset_index()
+            c.columns = ["Country", "Bookings"]
+            return f"**{c.iloc[0]['Country']}** sends the most guests ({c.iloc[0]['Bookings']:,} bookings).", c
+
+        questions = {
+            "Which market segment cancels the most?": lambda: top("market_segment", "Market segment"),
+            "Which deposit type is the riskiest?": lambda: top("deposit_type", "Deposit type", 1),
+            "Which customer type cancels the least?": lambda: top("customer_type", "Customer type", 100, False),
+            "Which months are busiest and quietest?": months,
+            "Do cancelled bookings book earlier?": lead,
+            "Which hotel is more expensive?": price,
+            "Do repeat guests cancel less?": repeat,
+            "Where do guests come from?": countries,
+        }
+        q = st.selectbox("Pick a question", list(questions))
+        sentence, table = questions[q]()
+        st.markdown(sentence)
+        st.dataframe(table.style.format(precision=1, thousands=","), hide_index=True)
+        st.caption("Answers are calculated from the filtered data and update when you change the sidebar.")
+
 with tab_data:
     st.markdown('<div class="section-title">Filtered data</div>', unsafe_allow_html=True)
     st.write(f"{len(f):,} rows and {f.shape[1] - 1} columns match the current filters.")
