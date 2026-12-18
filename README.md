@@ -40,6 +40,7 @@ The data comes from a 2019 paper by Antonio, Almeida and Nunes in *Data in Brief
 
 I loaded the CSV with pandas, looked at the first and last rows and a random sample, and checked the shape, column names, data types and missing values. The raw data has 119,390 rows and 32 columns.
 
+<!-- CODE AND OUTPUT SCREENSHOTS: upload these files to images/, then delete this line and the closing line of this block.
 <table>
 <tr>
 <td><img src="images/code_loading.png" width="440"><br>Code: loading the data</td>
@@ -49,6 +50,7 @@ I loaded the CSV with pandas, looked at the first and last rows and a random sam
 <td colspan="2"><img src="images/output_info.png" width="700"><br>Structure of the dataset (data types and non-null counts)</td>
 </tr>
 </table>
+END OF BLOCK -->
 
 ## Cleaning the data
 
@@ -67,6 +69,7 @@ I kept the original DataFrame untouched and cleaned a copy, so the before and af
 
 Zero-price stays were kept, since they are probably complimentary bookings and not errors.
 
+<!-- CODE AND OUTPUT SCREENSHOTS: upload these files to images/, then delete this line and the closing line of this block.
 <table>
 <tr>
 <td><img src="images/output_missing.png" width="440"><br>Missing values found in the raw data</td>
@@ -77,6 +80,7 @@ Zero-price stays were kept, since they are probably complimentary bookings and n
 <td><img src="images/code_dtypes.png" width="440"><br>Code: data types, renaming and invalid values</td>
 </tr>
 </table>
+END OF BLOCK -->
 
 ## Analysis
 
@@ -84,6 +88,7 @@ For the numeric columns I calculated the mean, median, mode, range, standard dev
 
 I also built a correlation matrix and compared cancellation rates and prices across hotels, months, market segments, deposit types and customer types.
 
+<!-- CODE AND OUTPUT SCREENSHOTS: upload these files to images/, then delete this line and the closing line of this block.
 <table>
 <tr>
 <td><img src="images/code_eda.png" width="440"><br>Code: descriptive statistics</td>
@@ -94,43 +99,47 @@ I also built a correlation matrix and compared cancellation rates and prices acr
 <td><img src="images/output_correlation.png" width="440"><br>Correlation matrix</td>
 </tr>
 </table>
+END OF BLOCK -->
 
 ## Charts
 
-Ten charts, all saved in the `images/` folder. The code that draws them is shown first.
-
-<img src="images/code_plots.png" width="700">
+Ten charts, all saved in the `images/` folder.
 
 <table>
 <tr>
-<td><img src="images/visualization_01.png" width="440"><br>Lead time histogram</td>
-<td><img src="images/visualization_02.png" width="440"><br>Cancellation rate by deposit type</td>
+<td><img src="images/Visualization_01.png" width="440"><br>Lead time histogram</td>
+<td><img src="images/Visualization_02.png" width="440"><br>Cancellation rate by deposit type</td>
 </tr>
 <tr>
-<td><img src="images/visualization_03.png" width="440"><br>Bookings by market segment</td>
-<td><img src="images/visualization_04.png" width="440"><br>Lead time against room rate</td>
+<td><img src="images/Visualization_03.png" width="440"><br>Bookings by market segment</td>
+<td><img src="images/Visualization_04.png" width="440"><br>Lead time against room rate</td>
 </tr>
 <tr>
-<td><img src="images/visualization_05.png" width="440"><br>Average room rate by month</td>
-<td><img src="images/visualization_06.png" width="440"><br>Room rate by hotel</td>
+<td><img src="images/Visualization_05.png" width="440"><br>Average room rate by month</td>
+<td><img src="images/Visualization_06.png" width="440"><br>Room rate by hotel</td>
 </tr>
 <tr>
-<td><img src="images/visualization_07.png" width="440"><br>Correlation heatmap</td>
-<td><img src="images/visualization_08.png" width="440"><br>Bookings per month</td>
+<td><img src="images/Visualization_07.png" width="440"><br>Correlation heatmap</td>
+<td><img src="images/Visualization_08.png" width="440"><br>Bookings per month</td>
 </tr>
 <tr>
-<td><img src="images/visualization_09.png" width="440"><br>Pair plot of the main variables</td>
-<td><img src="images/visualization_10.png" width="440"><br>Room rate by customer type</td>
+<td><img src="images/Visualization_09.png" width="440"><br>Pair plot of the main variables</td>
+<td><img src="images/Visualization_10.png" width="440"><br>Room rate by customer type</td>
 </tr>
 </table>
 
+<!-- CODE AND OUTPUT SCREENSHOTS: upload this file to images/, then delete this line and the closing line of this block.
+<img src="images/code_plots.png" width="700"><br>Code used to draw the charts
+END OF BLOCK -->
+
 ## Main findings
 
+<!-- CODE AND OUTPUT SCREENSHOTS: upload this file to images/, then delete this line and the closing line of this block.
 The full list of 15 insights is printed at the end of the notebook:
-
 <img src="images/output_insights.png" width="700">
+END OF BLOCK -->
 
-These are the five I think matter most:
+These are the five I think matter most. The full list of 15 insights is in Part 5 of the notebook.
 
 1. About 27.7% of bookings are cancelled, so roughly 3 in every 10 reservations never turn into a stay.
 2. Non Refund deposits have a cancellation rate of 94.7%, against 26.9% for No Deposit and 24.3% for Refundable. This is the opposite of what I expected. It is a small group (1,037 bookings) and I did not find out why it happens.
@@ -146,10 +155,31 @@ I also built a Streamlit dashboard (`app/app.py`). The sidebar filters by hotel,
 
 https://github.com/user-attachments/assets/9c35dc7b-d449-4670-8b74-80f1af1975f2
 
+<img src="images/main_dashboard_top.png" width="900"><br>Dashboard header, filters and summary cards
+
 <table>
 <tr>
-<td><img src="images/dashboard_01.png" width="440"><br>Overview and charts</td>
-<td><img src="images/dashboard_02.png" width="440"><br>Explore tab</td>
+<td><img src="images/overview_tab_01.png" width="440"><br>Overview tab, part 1</td>
+<td><img src="images/overview_tab_02.png" width="440"><br>Overview tab, part 2</td>
+</tr>
+<tr>
+<td><img src="images/cancellation_tab_01.png" width="440"><br>Cancellations tab, part 1</td>
+<td><img src="images/cancellation_tab_02.png" width="440"><br>Cancellations tab, part 2</td>
+</tr>
+<tr>
+<td><img src="images/cancellation_tab_03.png" width="440"><br>Cancellations tab, part 3</td>
+<td><img src="images/Pricing%26Deman_tab_01.png" width="440"><br>Pricing and demand tab, part 1</td>
+</tr>
+<tr>
+<td><img src="images/pricing%26demand_tab_02.png" width="440"><br>Pricing and demand tab, part 2</td>
+<td><img src="images/statistics_tab_01.png" width="440"><br>Statistics tab, part 1</td>
+</tr>
+<tr>
+<td><img src="images/statistics_tab_02.png" width="440"><br>Statistics tab, part 2</td>
+<td><img src="images/statistics_tab_03.png" width="440"><br>Statistics tab, part 3</td>
+</tr>
+<tr>
+<td colspan="2"><img src="images/data_tab_01.png" width="700"><br>Data tab</td>
 </tr>
 </table>
 
@@ -180,7 +210,7 @@ It opens at http://localhost:8501. The dashboard reads `dataset/hotel_bookings_c
 Week_01_Task_01/
   dataset/     raw and cleaned CSV files
   notebook/    Task_01_Data_Analysis.ipynb
-  images/      code, output, chart and dashboard screenshots
+  images/      charts and dashboard screenshots
   report/      Task_01_Report.pdf and build_report.py
   app/         app.py (Streamlit dashboard)
   .streamlit/  config.toml (dashboard theme)
