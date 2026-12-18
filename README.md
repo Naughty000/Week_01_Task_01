@@ -105,6 +105,10 @@ Other results in the notebook: Online TA bookings cancel 35.5% of the time while
 
 I also built a small Streamlit dashboard (`app/app.py`). It has filters for hotel, year, market segment, customer type and lead time, a row of summary numbers, interactive charts, a statistics table and a correlation heatmap. Everything updates when you change a filter, and the filtered data can be downloaded as a CSV.
 
+
+https://github.com/user-attachments/assets/9c35dc7b-d449-4670-8b74-80f1af1975f2
+
+
 <table>
 <tr>
 <td><img src="images/dashboard_01.png" width="440"><br>Overview and charts</td>
