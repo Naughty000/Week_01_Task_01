@@ -4,14 +4,13 @@ This is my submission for Task 01 of the Devixo Solutions AI/ML Internship Progr
 
 Notebook: [notebook/Task_01_Data_Analysis.ipynb](notebook/Task_01_Data_Analysis.ipynb) (you can also [open it in Colab](https://colab.research.google.com/github/Naughty000/Week_01_Task_01/blob/main/notebook/Task_01_Data_Analysis.ipynb))
 Report: [report/Task_01_Report.pdf](report/Task_01_Report.pdf)
+Dashboard demo: [watch the video](#dashboard)
 
 ## Why this dataset
 
 I chose Hotel Booking Demand from Kaggle ([link](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand)). It has about 119,000 bookings from a city hotel and a resort hotel in Portugal, so it is far past the 500-row minimum. It also arrives messy, which suits the cleaning part of the task: missing values, thousands of duplicate rows, a date stored as text, and a few impossible entries such as bookings with zero guests or a negative room price.
 
 The data comes from a 2019 paper by Antonio, Almeida and Nunes in *Data in Brief*.
-
-![First rows of the dataset](images/notebook_overview.png)
 
 <details>
 <summary>Main columns</summary>
@@ -37,6 +36,20 @@ The data comes from a 2019 paper by Antonio, Almeida and Nunes in *Data in Brief
 
 </details>
 
+## Loading and understanding the data
+
+I loaded the CSV with pandas, looked at the first and last rows and a random sample, and checked the shape, column names, data types and missing values. The raw data has 119,390 rows and 32 columns.
+
+<table>
+<tr>
+<td><img src="images/code_loading.png" width="440"><br>Code: loading the data</td>
+<td><img src="images/output_head.png" width="440"><br>First rows of the dataset</td>
+</tr>
+<tr>
+<td colspan="2"><img src="images/output_info.png" width="700"><br>Structure of the dataset (data types and non-null counts)</td>
+</tr>
+</table>
+
 ## Cleaning the data
 
 I kept the original DataFrame untouched and cleaned a copy, so the before and after numbers can be compared. The decisions that mattered most:
@@ -54,7 +67,16 @@ I kept the original DataFrame untouched and cleaned a copy, so the before and af
 
 Zero-price stays were kept, since they are probably complimentary bookings and not errors.
 
-![Before and after cleaning](images/cleaning_before_after.png)
+<table>
+<tr>
+<td><img src="images/output_missing.png" width="440"><br>Missing values found in the raw data</td>
+<td><img src="images/output_cleaning_summary.png" width="440"><br>Before and after cleaning</td>
+</tr>
+<tr>
+<td><img src="images/code_cleaning.png" width="440"><br>Code: missing values and duplicates</td>
+<td><img src="images/code_dtypes.png" width="440"><br>Code: data types, renaming and invalid values</td>
+</tr>
+</table>
 
 ## Analysis
 
@@ -62,9 +84,22 @@ For the numeric columns I calculated the mean, median, mode, range, standard dev
 
 I also built a correlation matrix and compared cancellation rates and prices across hotels, months, market segments, deposit types and customer types.
 
+<table>
+<tr>
+<td><img src="images/code_eda.png" width="440"><br>Code: descriptive statistics</td>
+<td><img src="images/output_stats.png" width="440"><br>Descriptive statistics table</td>
+</tr>
+<tr>
+<td><img src="images/code_corr.png" width="440"><br>Code: outliers and correlation</td>
+<td><img src="images/output_correlation.png" width="440"><br>Correlation matrix</td>
+</tr>
+</table>
+
 ## Charts
 
-All ten charts are in the `images/` folder.
+Ten charts, all saved in the `images/` folder. The code that draws them is shown first.
+
+<img src="images/code_plots.png" width="700">
 
 <table>
 <tr>
@@ -91,7 +126,11 @@ All ten charts are in the `images/` folder.
 
 ## Main findings
 
-The full list of insights is in Part 5 of the notebook. These are the five I think matter most:
+The full list of 15 insights is printed at the end of the notebook:
+
+<img src="images/output_insights.png" width="700">
+
+These are the five I think matter most:
 
 1. About 27.7% of bookings are cancelled, so roughly 3 in every 10 reservations never turn into a stay.
 2. Non Refund deposits have a cancellation rate of 94.7%, against 26.9% for No Deposit and 24.3% for Refundable. This is the opposite of what I expected. It is a small group (1,037 bookings) and I did not find out why it happens.
@@ -103,16 +142,14 @@ Other results in the notebook: Online TA bookings cancel 35.5% of the time while
 
 ## Dashboard
 
-I also built a small Streamlit dashboard (`app/app.py`). It has filters for hotel, year, market segment, customer type and lead time, a row of summary numbers, interactive charts, a statistics table and a correlation heatmap. Everything updates when you change a filter, and the filtered data can be downloaded as a CSV.
-
+I also built a Streamlit dashboard (`app/app.py`). The sidebar filters by hotel, year, market segment, customer type and lead time, and every number and chart follows those filters. It has six tabs: Overview, Cancellations, Pricing and demand, Statistics, Explore and Data. The Explore tab has a chart builder, a lookup of how often similar past bookings were cancelled, a group comparison, an animated month-by-month chart and a world map. The filtered data can be downloaded as a CSV.
 
 https://github.com/user-attachments/assets/9c35dc7b-d449-4670-8b74-80f1af1975f2
-
 
 <table>
 <tr>
 <td><img src="images/dashboard_01.png" width="440"><br>Overview and charts</td>
-<td><img src="images/dashboard_02.png" width="440"><br>Statistics and correlation</td>
+<td><img src="images/dashboard_02.png" width="440"><br>Explore tab</td>
 </tr>
 </table>
 
@@ -143,9 +180,10 @@ It opens at http://localhost:8501. The dashboard reads `dataset/hotel_bookings_c
 Week_01_Task_01/
   dataset/     raw and cleaned CSV files
   notebook/    Task_01_Data_Analysis.ipynb
-  images/      charts, dashboard screenshots, notebook screenshots
-  report/      Task_01_Report.pdf
+  images/      code, output, chart and dashboard screenshots
+  report/      Task_01_Report.pdf and build_report.py
   app/         app.py (Streamlit dashboard)
+  .streamlit/  config.toml (dashboard theme)
   requirements.txt
   README.md
 ```
