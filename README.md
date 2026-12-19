@@ -1,10 +1,12 @@
+
+https://github.com/user-attachments/assets/a2c10204-b074-412b-85de-ee282fea57a0
 # Hotel Booking Demand: Data Analysis and Visualization
 
 This is my submission for Task 01 of the Devixo Solutions AI/ML Internship Program. I picked a large public hotel bookings dataset, cleaned it, explored it, and tried to answer a simple question: who cancels, and when?
 
 Notebook: [notebook/Task_01_Data_Analysis.ipynb](notebook/Task_01_Data_Analysis.ipynb) (you can also [open it in Colab](https://colab.research.google.com/github/Naughty000/Week_01_Task_01/blob/main/notebook/Task_01_Data_Analysis.ipynb))
 Report: [report/Task_01_Report.pdf](report/Task_01_Report.pdf)
-Dashboard demo: [watch the video](#dashboard)
+Dashboard demo: Uploading Hotel-Booking-Dashboard.mp4…
 
 ## Why this dataset
 
