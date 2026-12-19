@@ -9,8 +9,10 @@ CODE_SHOTS, OUTPUT_SHOTS and GRAPH_SHOTS below, then run from the repo root:
 
 Any screenshot that is missing shows up as a dashed placeholder box.
 """
+import io
 import os
 
+from PIL import Image as PILImage
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.pagesizes import A4
@@ -27,12 +29,13 @@ STUDENT = "Arooj Abbas"
 DOMAIN = "AI/ML"
 DATE = "17 December 2026"
 REPO = "https://github.com/Naughty000/Week_01_Task_01"
+LIVE_APP = "https://arooj-hotel-booking-dashboard.streamlit.app/"
 
 # Copy these three numbers from your notebook (Part 2.3, 2.6 and 2.7).
 # Leave as None and the report will show "[add from notebook]".
 DUPLICATES_REMOVED = None   # e.g. 31994
 INVALID_ROWS_REMOVED = None  # e.g. 650
-CLEAN_ROWS = None           # e.g. 86000
+CLEAN_ROWS = 86625          # City Hotel 53,036 + Resort Hotel 33,589 from the dashboard; check against df_clean.shape
 CLEAN_COLS = 35             # check this against df_clean.shape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -90,6 +93,12 @@ DASHBOARD_SHOTS = [
     ("statistics_tab_02.png", "Statistics tab, part 2"),
     ("statistics_tab_03.png", "Statistics tab, part 3"),
     ("data_tab_01.png", "Data tab"),
+    ("explore_tab_01.png", "Explore tab: chart builder"),
+    ("explore_tab_02.png", "Explore tab: compare groups, table"),
+    ("explore_tab_03.png", "Explore tab: compare groups, chart"),
+    ("explore_tab_04.png", "Explore tab: animated view"),
+    ("explore_tab_05.png", "Explore tab: world map"),
+    ("explore_tab_06.png", "Explore tab: quick answers"),
 ]
 
 # ------------------------------------------------------------------- styles
@@ -141,13 +150,31 @@ def find_image(filename):
     return None
 
 
+def compressed(path, max_px=1400, quality=82):
+    """Shrink a screenshot so the PDF stays small enough for GitHub to preview."""
+    img = PILImage.open(path)
+    if img.mode in ("RGBA", "LA", "P"):
+        background = PILImage.new("RGB", img.size, "white")
+        rgba = img.convert("RGBA")
+        background.paste(rgba, mask=rgba.split()[-1])
+        img = background
+    else:
+        img = img.convert("RGB")
+    if img.width > max_px:
+        img = img.resize((max_px, round(img.height * max_px / img.width)), PILImage.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=quality, optimize=True)
+    buf.seek(0)
+    return buf, img.width, img.height
+
+
 def shot(filename, caption, max_w=15.5 * cm, max_h=10 * cm, ph_h=5 * cm):
     path = find_image(filename)
     if path:
-        iw, ih = ImageReader(path).getSize()
-        scale = min(max_w / iw, max_h / ih, 1.0 * max_w / iw)
+        buf, iw, ih = compressed(path)
+        scale = min(max_w / iw, max_h / ih)
         w, h = iw * scale, ih * scale
-        item = Image(path, width=w, height=h)
+        item = Image(buf, width=w, height=h)
     else:
         item = Placeholder(filename, max_w, ph_h)
     return KeepTogether([item, Spacer(1, 3), Paragraph(caption, CAP)])
@@ -482,6 +509,7 @@ def build():
     # 20
     s.append(P("20. GitHub Repository Link", H1))
     s.append(P(f"<link href='{REPO}' color='#1F3A5F'>{REPO}</link>"))
+    s.append(P(f"Live dashboard: <link href='{LIVE_APP}' color='#1F3A5F'>{LIVE_APP}</link>"))
     s.append(P("The repository contains the dataset, the notebook, the visualization images, this report, the "
                "Streamlit dashboard and a README."))
 
