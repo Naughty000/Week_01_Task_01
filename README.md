@@ -1,12 +1,11 @@
-
-https://github.com/user-attachments/assets/a2c10204-b074-412b-85de-ee282fea57a0
 # Hotel Booking Demand: Data Analysis and Visualization
 
 This is my submission for Task 01 of the Devixo Solutions AI/ML Internship Program. I picked a large public hotel bookings dataset, cleaned it, explored it, and tried to answer a simple question: who cancels, and when?
 
 Notebook: [notebook/Task_01_Data_Analysis.ipynb](notebook/Task_01_Data_Analysis.ipynb) (you can also [open it in Colab](https://colab.research.google.com/github/Naughty000/Week_01_Task_01/blob/main/notebook/Task_01_Data_Analysis.ipynb))
 Report: [report/Task_01_Report.pdf](report/Task_01_Report.pdf)
-Dashboard demo: Uploading Hotel-Booking-Dashboard.mp4…
+Live dashboard: [arooj-hotel-booking-dashboard.streamlit.app](https://arooj-hotel-booking-dashboard.streamlit.app/)
+Dashboard demo video: [watch it below](#dashboard)
 
 ## Why this dataset
 
@@ -136,11 +135,6 @@ END OF BLOCK -->
 
 ## Main findings
 
-<!-- CODE AND OUTPUT SCREENSHOTS: upload this file to images/, then delete this line and the closing line of this block.
-The full list of 15 insights is printed at the end of the notebook:
-<img src="images/output_insights.png" width="700">
-END OF BLOCK -->
-
 These are the five I think matter most. The full list of 15 insights is in Part 5 of the notebook.
 
 1. About 27.7% of bookings are cancelled, so roughly 3 in every 10 reservations never turn into a stay.
@@ -151,11 +145,20 @@ These are the five I think matter most. The full list of 15 insights is in Part 
 
 Other results in the notebook: Online TA bookings cancel 35.5% of the time while Complementary ones cancel 12.2%, the City Hotel makes up 61.2% of bookings, and Portugal is the top guest country at 31.0%.
 
+<!-- CODE AND OUTPUT SCREENSHOTS: upload this file to images/, then delete this line and the closing line of this block.
+The notebook prints all 15 insights at the end:
+<img src="images/output_insights.png" width="700">
+END OF BLOCK -->
+
 ## Dashboard
 
 I also built a Streamlit dashboard (`app/app.py`). The sidebar filters by hotel, year, market segment, customer type and lead time, and every number and chart follows those filters. It has six tabs: Overview, Cancellations, Pricing and demand, Statistics, Explore and Data. The Explore tab has a chart builder, a lookup of how often similar past bookings were cancelled, a group comparison, an animated month-by-month chart and a world map. The filtered data can be downloaded as a CSV.
 
-https://github.com/user-attachments/assets/9c35dc7b-d449-4670-8b74-80f1af1975f2
+Live dashboard: [open it here](https://arooj-hotel-booking-dashboard.streamlit.app/). Free apps go to sleep when nobody has used them for a while, so the first load can take about 30 seconds.
+
+Demo video:
+
+https://github.com/user-attachments/assets/a2c10204-b074-412b-85de-ee282fea57a0
 
 <img src="images/main_dashboard_top.png" width="900"><br>Dashboard header, filters and summary cards
 
@@ -185,6 +188,15 @@ https://github.com/user-attachments/assets/9c35dc7b-d449-4670-8b74-80f1af1975f2
 </tr>
 </table>
 
+<!-- EXPLORE TAB SCREENSHOTS: upload these files to images/, then delete this line and the closing line of this block.
+<table>
+<tr>
+<td><img src="images/explore_tab_01.png" width="440"><br>Explore tab: chart builder</td>
+<td><img src="images/explore_tab_02.png" width="440"><br>Explore tab: world map</td>
+</tr>
+</table>
+END OF BLOCK -->
+
 ## Running it
 
 To use the notebook, open it in Colab with the link at the top and run the cells in order. If the dataset is not found, upload `dataset/hotel_bookings.csv` in the Colab file panel.
@@ -198,7 +210,7 @@ pip install -r requirements.txt
 jupyter notebook notebook/Task_01_Data_Analysis.ipynb
 ```
 
-For the dashboard:
+For the dashboard, you can use the hosted version at https://arooj-hotel-booking-dashboard.streamlit.app/ without installing anything, or run it yourself:
 
 ```bash
 streamlit run app/app.py
