@@ -2,8 +2,8 @@
 
 This is my submission for Task 01 of the Devixo Solutions AI/ML Internship Program. I picked a large public hotel bookings dataset, cleaned it, explored it, and tried to answer a simple question: who cancels, and when?
 
-Notebook: [notebook/Task_01_Data_Analysis.ipynb](notebook/Task_01_Data_Analysis.ipynb) (you can also [open it in Colab](https://colab.research.google.com/github/Naughty000/Week_01_Task_01/blob/main/notebook/Task_01_Data_Analysis.ipynb))
-Report: [view online](https://naughty000.github.io/Week_01_Task_01/report/Task_01_Report.pdf) | [download PDF](https://github.com/Naughty000/Week_01_Task_01/raw/main/report/Task_01_Report.pdf)
+Notebook: [notebook/Task_01_Data_Analysis.ipynb](notebook/Task_01_Data_Analysis.ipynb) (you can also [open it in Colab](https://colab.research.google.com/github/Naughty000/hotel-booking-demand-analysis/blob/main/notebook/Task_01_Data_Analysis.ipynb))
+Report: [view online](https://github.com/Naughty000/hotel-booking-demand-analysis/blob/main/report/Task_01_Report.pdf) | [download PDF](https://github.com/Naughty000/hotel-booking-demand-analysis/raw/main/report/Task_01_Report.pdf)
 Live dashboard: [arooj-hotel-booking-dashboard.streamlit.app](https://arooj-hotel-booking-dashboard.streamlit.app/)
 Dashboard demo video: [watch it below](#dashboard)
 
@@ -259,8 +259,8 @@ To use the notebook, open it in Colab with the link at the top and run the cells
 To run everything on your own machine:
 
 ```bash
-git clone https://github.com/Naughty000/Week_01_Task_01.git
-cd Week_01_Task_01
+git clone https://github.com/Naughty000/hotel-booking-demand-analysis.git
+cd hotel-booking-demand-analysis
 pip install -r requirements.txt
 jupyter notebook notebook/Task_01_Data_Analysis.ipynb
 ```
@@ -276,7 +276,7 @@ It opens at http://localhost:8501. The dashboard reads `dataset/hotel_bookings_c
 ## What is in the repository
 
 ```
-Week_01_Task_01/
+hotel-booking-demand-analysis/
   dataset/     raw and cleaned CSV files
   notebook/    Task_01_Data_Analysis.ipynb
   images/      code, output, chart and dashboard screenshots
